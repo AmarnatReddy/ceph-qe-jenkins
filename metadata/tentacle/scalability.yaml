@@ -1,10 +1,9 @@
 # Scalability focus group. vpc-scale-tokyo.
 # Same keys in both release files. Paths use this release.
 # Pipeline: jobs/pipelines/scalability_ci/Jenkinsfile
-# agent: 151-host cephadm agent
-# agent_50: ~50-host cephadm agent
+# cephadm_agent: 151-host cephadm agent
 # cephfs_nfs: 10-node CephFS/NFS spec deploy (cephci PR 6398)
-agent:
+cephadm_agent:
   metadata:
     cloud:
       - ibmc
@@ -12,20 +11,6 @@ agent:
     - name: "Test Scale Tier-3 Cephadm Agent Scale Regression 151 Hosts"
       suite: suites/tentacle/cephadm/tier3-cephadm-agent-scale-regression-151.yaml
       global-conf: conf/tentacle/cephadm/1admin-151node-1client-agent-scale-ibmc.yaml
-      cloud:
-        - ibmc
-      platform:
-        - rhel-9
-        - rhel-10
-
-agent_50:
-  metadata:
-    cloud:
-      - ibmc
-  suites:
-    - name: "Test Scale Tier-3 Cephadm Agent Scale Regression"
-      suite: suites/tentacle/cephadm/tier3-cephadm-agent-scale-regression.yaml
-      global-conf: conf/tentacle/cephadm/1admin-51node-1client-agent-scale-ibmc.yaml
       cloud:
         - ibmc
       platform:

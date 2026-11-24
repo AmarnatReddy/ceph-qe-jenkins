@@ -1,10 +1,10 @@
 // Import shared library
 @Library("ceph-qe-libs@main") _
 
-// Scalability pipeline. METADATA_JOB selects agent, agent_50, or cephfs_nfs
+// Scalability pipeline. METADATA_JOB selects cephadm_agent or cephfs_nfs
 // in metadata/<release>/scalability.yaml. Each key is its own job so the
 // clusters are not provisioned together.
-def job = params.METADATA_JOB ?: "agent"
+def job = params.METADATA_JOB ?: "cephadm_agent"
 def jobConfigs = [:]
 
 // Set suite parameters

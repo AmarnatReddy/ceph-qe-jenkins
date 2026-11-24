@@ -1,5 +1,5 @@
 // Scalability focus group. Suites come from metadata/<release>/scalability.yaml.
-// Agent suites use the agent / agent_50 keys. CephFS/NFS uses cephfs_nfs.
+// Keys are cephadm_agent and cephfs_nfs.
 
 def jobsConfiguration = []
 
@@ -7,7 +7,7 @@ jobsConfiguration.add([
     "name": "scalability/scale-umbrella-agent-ci",
     "displayName": "Scale - Umbrella - Cephadm Agent Regression",
     "prefix": "scale-agent",
-    "metadataJob": "agent",
+    "metadataJob": "cephadm_agent",
     "fg": ["scalability"],
     "logLevel": ["ERROR", "INFO", "DEBUG"],
     "vpc": ["vpc-scale-tokyo"],
@@ -26,20 +26,6 @@ jobsConfiguration.add([
     "logLevel": ["ERROR", "INFO", "DEBUG"],
     "vpc": ["vpc-scale-tokyo"],
     "buildVersion": ["9.2", "9.1", "9.0"],
-    "rhelVersion": ["rhel-10", "rhel-9"],
-    "release": ["stable"],
-    "buildType": ["RH"]
-])
-
-jobsConfiguration.add([
-    "name": "scalability/scale-umbrella-agent-50-ci",
-    "displayName": "Scale - Umbrella - Cephadm Agent Regression 50 Hosts",
-    "prefix": "scale-agent-50",
-    "metadataJob": "agent_50",
-    "fg": ["scalability"],
-    "logLevel": ["ERROR", "INFO", "DEBUG"],
-    "vpc": ["vpc-scale-tokyo"],
-    "buildVersion": ["10.0"],
     "rhelVersion": ["rhel-10", "rhel-9"],
     "release": ["stable"],
     "buildType": ["RH"]
