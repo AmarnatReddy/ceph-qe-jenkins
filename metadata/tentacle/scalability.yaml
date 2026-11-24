@@ -1,5 +1,5 @@
 # Scalability focus group. vpc-scale-tokyo.
-# Same keys in metadata/tentacle/scalability.yaml and metadata/umbrella/scalability.yaml. Paths use this release.
+# Same keys in both release files. Paths use this release.
 # Pipeline: jobs/pipelines/scalability_ci/Jenkinsfile
 # agent: 151-host cephadm agent
 # agent_50: ~50-host cephadm agent
