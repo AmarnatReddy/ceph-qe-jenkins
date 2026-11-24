@@ -1,12 +1,12 @@
-// Scalability focus group. Suites come from metadata/<release>/scalability.yaml.
-// SUITE picks one entry. A run does not deploy the other suite.
+// Scalability focus group. One job per release and suite.
+// Umbrella is 10.0. Tentacle is 9.x. Each job deploys only its own suite.
 
 def jobsConfiguration = []
 
 jobsConfiguration.add([
     "name": "scalability/scale-umbrella-agent-ci",
     "displayName": "Scale - Umbrella - Cephadm Agent Regression",
-    "prefix": "scale-agent",
+    "prefix": "scale-umb-agent",
     "metadataJob": "cephadm_agent",
     "fg": ["scalability"],
     "logLevel": ["ERROR", "INFO", "DEBUG"],
@@ -18,9 +18,37 @@ jobsConfiguration.add([
 ])
 
 jobsConfiguration.add([
+    "name": "scalability/scale-umbrella-nfs-mds-ci",
+    "displayName": "Scale - Umbrella - CephFS NFS MDS 10 Node",
+    "prefix": "scale-umb-nfs",
+    "metadataJob": "cephfs_nfs",
+    "fg": ["scalability"],
+    "logLevel": ["ERROR", "INFO", "DEBUG"],
+    "vpc": ["vpc-scale-tokyo"],
+    "buildVersion": ["10.0"],
+    "rhelVersion": ["rhel-10", "rhel-9"],
+    "release": ["stable"],
+    "buildType": ["IBM"]
+])
+
+jobsConfiguration.add([
+    "name": "scalability/scale-tentacle-agent-ci",
+    "displayName": "Scale - Tentacle - Cephadm Agent Regression",
+    "prefix": "scale-ten-agent",
+    "metadataJob": "cephadm_agent",
+    "fg": ["scalability"],
+    "logLevel": ["ERROR", "INFO", "DEBUG"],
+    "vpc": ["vpc-scale-tokyo"],
+    "buildVersion": ["9.2", "9.1", "9.0"],
+    "rhelVersion": ["rhel-10", "rhel-9"],
+    "release": ["stable"],
+    "buildType": ["IBM"]
+])
+
+jobsConfiguration.add([
     "name": "scalability/scale-tentacle-nfs-mds-ci",
     "displayName": "Scale - Tentacle - CephFS NFS MDS 10 Node",
-    "prefix": "scale-nfs-mds",
+    "prefix": "scale-ten-nfs",
     "metadataJob": "cephfs_nfs",
     "fg": ["scalability"],
     "logLevel": ["ERROR", "INFO", "DEBUG"],
@@ -66,8 +94,8 @@ for (jobConfig in jobsConfiguration) {
                 stringParam("PREFIX", jobConfig.prefix, "Prefix for instance name")
                 choiceParam(
                     "SUITE",
-                    [scaleSuites[jobConfig.metadataJob]] + scaleSuites.values().findAll { it != scaleSuites[jobConfig.metadataJob] },
-                    "One suite from metadata/<release>/scalability.yaml. Other suites are not deployed."
+                    [scaleSuites[jobConfig.metadataJob]],
+                    "Suite from metadata/<release>/scalability.yaml for this job."
                 )
                 choiceParam("FG", jobConfig.fg, "Ceph Component")
                 stringParam("CEPHCI_REPO", "https://github.com/red-hat-storage/cephci.git", "Ceph CI git repo")
