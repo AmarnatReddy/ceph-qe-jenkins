@@ -7,6 +7,7 @@ jobsConfiguration.add([
     "name": "scalability/scale-umbrella-agent-ci",
     "displayName": "Scale - Umbrella - Cephadm Agent Regression",
     "prefix": "scale-agent",
+    "metadataJob": "scale",
     "fg": ["scalability"],
     "logLevel": ["ERROR", "INFO", "DEBUG"],
     "vpc": ["vpc-scale-tokyo"],
@@ -20,10 +21,25 @@ jobsConfiguration.add([
     "name": "scalability/scale-tentacle-nfs-mds-ci",
     "displayName": "Scale - Tentacle - CephFS NFS MDS 10 Node",
     "prefix": "scale-nfs-mds",
+    "metadataJob": "scale",
     "fg": ["scalability"],
     "logLevel": ["ERROR", "INFO", "DEBUG"],
     "vpc": ["vpc-scale-tokyo"],
     "buildVersion": ["9.2", "9.1", "9.0"],
+    "rhelVersion": ["rhel-10", "rhel-9"],
+    "release": ["stable", "nightly"],
+    "buildType": ["IBM", "RH"]
+])
+
+jobsConfiguration.add([
+    "name": "scalability/scale-umbrella-agent-50-ci",
+    "displayName": "Scale - Umbrella - Cephadm Agent Regression 50 Hosts",
+    "prefix": "scale-agent-50",
+    "metadataJob": "agent",
+    "fg": ["scalability"],
+    "logLevel": ["ERROR", "INFO", "DEBUG"],
+    "vpc": ["vpc-scale-tokyo"],
+    "buildVersion": ["10.0"],
     "rhelVersion": ["rhel-10", "rhel-9"],
     "release": ["stable", "nightly"],
     "buildType": ["IBM", "RH"]
@@ -56,6 +72,7 @@ for (jobConfig in jobsConfiguration) {
             parameters {
                 choiceParam("CLOUD_TYPE", ["ibmc"], "IBM Cloud only. The suite conf is an IBM VPC cluster.")
                 stringParam("PREFIX", jobConfig.prefix, "Prefix for instance name")
+                choiceParam("METADATA_JOB", [jobConfig.metadataJob], "Job key in metadata/<release>/scalability.yaml")
                 choiceParam("FG", jobConfig.fg, "Ceph Component")
                 stringParam("CEPHCI_REPO", "https://github.com/red-hat-storage/cephci.git", "Ceph CI git repo")
                 stringParam("BRANCH", "main", "Ceph CI git branch")

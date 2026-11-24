@@ -1,9 +1,10 @@
 // Import shared library
 @Library("ceph-qe-libs@main") _
 
-// Set job parameters. This job reads the scale key from the scalability
-// focus group (metadata/<release>/scalability.yaml).
-def job = "scale"
+// Set job parameters. METADATA_JOB selects the key in
+// metadata/<release>/scalability.yaml. Each key is its own job so the
+// suites are not provisioned together.
+def job = params.METADATA_JOB ?: "scale"
 def jobConfigs = [:]
 
 // Set suite parameters
@@ -78,14 +79,15 @@ pipeline {
             steps {
                 script {
                     // Iterate over suite list
-                    suites.scale.suites.each { suite ->
+                    def stageMeta = suites[job]
+                    stageMeta.suites.each { suite ->
                         def suiteName = suite.name
                         def suitePath = suite.suite
                         def suiteVmSize = suite.vm_size
                         def suiteCustomConfig = suite.custom_config
-                        def effectiveGlobalConf = suite.global_conf ?: suites.scale.metadata?.globalConf
+                        def effectiveGlobalConf = suite.global_conf ?: stageMeta.metadata?.globalConf
                         def effectiveInventory = suite.inventory ?: jobConfigs.inventory
-                        def stageCustomConfig = suites.scale.metadata?.custom_config
+                        def stageCustomConfig = stageMeta.metadata?.custom_config
 
                         echo "Executing suite: ${suitePath} with config: ${effectiveGlobalConf}, inventory: ${effectiveInventory}"
 

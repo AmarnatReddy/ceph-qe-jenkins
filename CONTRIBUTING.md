@@ -213,7 +213,7 @@ Test suite metadata lives in `metadata/<release>/<fg>.yaml`. The `validate-metad
 
 ### Allowed `job-key` values
 
-`bvt` · `sanity` · `regression` · `extended_regression` · `scale` · `upgrade` · `sanity-upgrade` · `released` · `rook_defaults`
+`bvt` · `sanity` · `regression` · `extended_regression` · `scale` · `agent` · `upgrade` · `sanity-upgrade` · `released` · `rook_defaults`
 
 ---
 

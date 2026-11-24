@@ -83,15 +83,6 @@ regression:
     - name: "Test DMFG Tier-4 Service Operations"
       suite: suites/umbrella/cephadm/tier4-service-operations.yaml
       global-conf: conf/umbrella/cephadm/1admin-4node-1client-cluster.yaml
-    # ~50 OSD hosts (52 VMs). The 151-host run is the scalability FG, not this job.
-    - name: "Test DMFG Tier-3 Cephadm Agent Scale Regression"
-      suite: suites/umbrella/cephadm/tier3-cephadm-agent-scale-regression.yaml
-      global-conf: conf/umbrella/cephadm/1admin-51node-1client-agent-scale-ibmc.yaml
-      cloud:
-        - ibmc
-      platform:
-        - rhel-9
-        - rhel-10
 
 extended_regression:
   metadata:

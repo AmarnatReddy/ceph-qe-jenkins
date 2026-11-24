@@ -33,6 +33,7 @@ VALID_JOB_KEYS = {
     "extended_regression_1",
     "extended_regression_2",
     "scale",
+    "agent",
     "upgrade",
     "sanity-upgrade",
     "released",
