@@ -1,8 +1,8 @@
 # Scalability focus group. vpc-scale-tokyo.
-# Same keys in both release files. Paths use this release.
+# Each suites entry becomes a Jenkins job when the seed job runs.
+# Paths use this release. Add the same key to metadata/tentacle/scalability.yaml
+# for the Tentacle 9.x job.
 # Pipeline: jobs/pipelines/scalability_ci/Jenkinsfile
-# cephadm_agent: 151-host cephadm agent
-# cephfs_nfs: 10-node CephFS/NFS spec deploy (cephci PR 6398)
 cephadm_agent:
   metadata:
     cloud:

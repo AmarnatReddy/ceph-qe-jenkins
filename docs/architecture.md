@@ -102,7 +102,7 @@ These pipelines provision cloud VMs, execute test suites from the CephCI framewo
 | Rook Defaults | `tentacle-rook-defaults-ci` | Tentacle cephci suites with `--custom-config apply-odf-defaults=true` (metadata: `metadata/tentacle/rook.yaml`) |
 | Regression | `*-regression-ci` | Full regression per Feature Group (FG) |
 | Extended Regression | `*-extended-regression-ci` | Deeper coverage for specific FGs |
-| Scalability | `scalability/scale-{umbrella,tentacle}-{agent,nfs-mds}-ci` | Four jobs: Umbrella 10.0 and Tentacle 9.x, each with `cephadm_agent` and `cephfs_nfs`. `jobs/pipelines/scalability_ci/Jenkinsfile`. VPC is `vpc-scale-tokyo` |
+| Scalability | `scalability/scale-<release>-<suite-key>-ci` | One job per suite entry in `metadata/{tentacle,umbrella}/scalability.yaml`. Re-run the seed job after adding a suite. VPC is `vpc-scale-tokyo` |
 | Upgrade | `*-upgrade-ci` | Validates upgrade paths between Ceph versions |
 | Sanity Upgrade | `*-sanity-upgrade-ci` | Sanity check of upgrade paths |
 | Released | `*-released-ci` | Tests against a released (GA) build |

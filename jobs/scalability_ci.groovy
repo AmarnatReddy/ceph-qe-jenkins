@@ -1,37 +1,48 @@
-// Scalability focus group. One job per release and suite.
-// Umbrella is 10.0. Tentacle is 9.x. Each job deploys only its own suite.
+// Scalability focus group.
+// Each suite entry in metadata/<release>/scalability.yaml becomes one job
+// when the seed job runs. Umbrella is 10.0. Tentacle is 9.x.
 
 def jobsConfiguration = []
 
 def releases = [
-    [name: "umbrella", label: "Umbrella", shortName: "umb", versions: ["10.0"]],
-    [name: "tentacle", label: "Tentacle", shortName: "ten", versions: ["9.2", "9.1", "9.0"]]
-]
-def suites = [
-    [
-        slug: "agent",
-        shortName: "agent",
-        label: "Cephadm Agent Regression",
-        metadataJob: "cephadm_agent",
-        suiteName: "Test Scale Tier-3 Cephadm Agent Scale Regression 151 Hosts"
-    ],
-    [
-        slug: "nfs-mds",
-        shortName: "nfs",
-        label: "CephFS NFS MDS 10 Node",
-        metadataJob: "cephfs_nfs",
-        suiteName: "Test Scale CephFS NFS MDS 10 Node Spec Deploy"
-    ]
+    [name: "umbrella", label: "Umbrella", shortName: "umb", versions: ["10.0"], metadata: "metadata/umbrella/scalability.yaml"],
+    [name: "tentacle", label: "Tentacle", shortName: "ten", versions: ["9.2", "9.1", "9.0"], metadata: "metadata/tentacle/scalability.yaml"]
 ]
 
+// Top-level keys and their suite names. Ignores comments and nested metadata.
+def loadScaleSuites(String path) {
+    def currentKey = null
+    def found = []
+    readFileFromWorkspace(path).eachLine { line ->
+        def trimmed = line.trim()
+        if (!trimmed || trimmed.startsWith("#")) {
+            return
+        }
+        def keyMatch = (line =~ /^([A-Za-z0-9_]+):\s*$/)
+        if (keyMatch) {
+            currentKey = keyMatch[0][1]
+            return
+        }
+        def nameMatch = (trimmed =~ /^(?:-\s+)?name:\s*(?:"([^"]+)"|(\S+))\s*$/)
+        if (nameMatch && currentKey) {
+            found << [key: currentKey, name: nameMatch[0][1] ?: nameMatch[0][2]]
+        }
+    }
+    return found
+}
+
 releases.each { rel ->
-    suites.each { suite ->
+    def seen = [:]
+    loadScaleSuites(rel.metadata).each { suite ->
+        def base = suite.key.replace("_", "-")
+        def slug = seen[base] ? "${base}-${seen[base]}" : base
+        seen[base] = (seen[base] ?: 0) + 1
         jobsConfiguration.add([
-            name: "scalability/scale-${rel.name}-${suite.slug}-ci",
-            displayName: "Scale - ${rel.label} - ${suite.label}",
-            prefix: "scale-${rel.shortName}-${suite.shortName}",
-            metadataJob: suite.metadataJob,
-            suiteName: suite.suiteName,
+            name: "scalability/scale-${rel.name}-${slug}-ci",
+            displayName: "Scale - ${rel.label} - ${suite.name}",
+            prefix: "scale-${rel.shortName}-${slug}",
+            metadataJob: suite.key,
+            suiteName: suite.name,
             fg: ["scalability"],
             logLevel: ["ERROR", "INFO", "DEBUG"],
             vpc: ["vpc-scale-tokyo"],
@@ -70,6 +81,7 @@ for (jobConfig in jobsConfiguration) {
             parameters {
                 choiceParam("CLOUD_TYPE", ["ibmc"], "IBM Cloud only. The suite conf is an IBM VPC cluster.")
                 stringParam("PREFIX", jobConfig.prefix, "Prefix for instance name")
+                choiceParam("METADATA_JOB", [jobConfig.metadataJob], "Key in metadata/<release>/scalability.yaml")
                 choiceParam(
                     "SUITE",
                     [jobConfig.suiteName],

@@ -1,13 +1,9 @@
 // Import shared library
 @Library("ceph-qe-libs@main") _
 
-// Scalability pipeline. SUITE is one entry from metadata/<release>/scalability.yaml.
-// Only that suite is deployed.
-def suiteKeys = [
-    "Test Scale CephFS NFS MDS 10 Node Spec Deploy": "cephfs_nfs",
-    "Test Scale Tier-3 Cephadm Agent Scale Regression 151 Hosts": "cephadm_agent"
-]
-def job = suiteKeys[params.SUITE] ?: "cephfs_nfs"
+// Scalability pipeline. METADATA_JOB is the key in metadata/<release>/scalability.yaml.
+// SUITE is the one suite entry under that key to deploy.
+def job = params.METADATA_JOB
 def jobConfigs = [:]
 
 // Set suite parameters
@@ -32,6 +28,9 @@ pipeline {
             steps {
                 script {
                     // Validate mandatory parameters
+                    if (!job) {
+                        error("METADATA_JOB is required. Re-run the seed job after editing metadata/<release>/scalability.yaml")
+                    }
                     jobConfigs = generateJobConfigs(job: job)
 
                     // Debug
