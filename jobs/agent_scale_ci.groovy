@@ -9,7 +9,7 @@ jobsConfiguration.add([
     "displayName": "Scale - Umbrella - DMFG - Cephadm Agent Regression",
     "fg": ["dmfg"],
     "logLevel": ["ERROR", "INFO", "DEBUG"],
-    "vpc": ["vpc-vivek-dallas"],
+    "vpc": ["vpc-scale-tokyo"],
     "buildVersion": ["10.0"],
     "rhelVersion": ["rhel-10", "rhel-9"],
     "release": ["stable", "nightly"],
