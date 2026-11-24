@@ -14,7 +14,7 @@ jobsConfiguration.add([
     "buildVersion": ["10.0"],
     "rhelVersion": ["rhel-10", "rhel-9"],
     "release": ["stable"],
-    "buildType": ["RH"]
+    "buildType": ["IBM"]
 ])
 
 jobsConfiguration.add([
@@ -28,7 +28,7 @@ jobsConfiguration.add([
     "buildVersion": ["9.2", "9.1", "9.0"],
     "rhelVersion": ["rhel-10", "rhel-9"],
     "release": ["stable"],
-    "buildType": ["RH"]
+    "buildType": ["IBM"]
 ])
 
 // Same names as metadata/<release>/scalability.yaml. First entry is the job default.
@@ -75,7 +75,7 @@ for (jobConfig in jobsConfiguration) {
                 choiceParam("LOG_LEVEL", jobConfig.logLevel , "Ceph CI log level")
                 choiceParam("BUILD_VERSION", jobConfig.buildVersion, "Ceph Version")
                 choiceParam("RHEL_VERSION", jobConfig.rhelVersion, "RHEL OS Version")
-                choiceParam("BUILD_TYPE", jobConfig.buildType , "RH build")
+                choiceParam("BUILD_TYPE", jobConfig.buildType , "IBM build")
                 choiceParam("RELEASE", jobConfig.release, "Release type")
                 stringParam("REPO", "", "Repository for RPM builds")
                 stringParam("HOTFIX_REPO", "", "Hotfix repo")
