@@ -13,8 +13,8 @@ jobsConfiguration.add([
     "vpc": ["vpc-scale-tokyo"],
     "buildVersion": ["10.0"],
     "rhelVersion": ["rhel-10", "rhel-9"],
-    "release": ["stable", "nightly"],
-    "buildType": ["IBM", "RH"]
+    "release": ["stable"],
+    "buildType": ["RH"]
 ])
 
 jobsConfiguration.add([
@@ -27,8 +27,8 @@ jobsConfiguration.add([
     "vpc": ["vpc-scale-tokyo"],
     "buildVersion": ["9.2", "9.1", "9.0"],
     "rhelVersion": ["rhel-10", "rhel-9"],
-    "release": ["stable", "nightly"],
-    "buildType": ["IBM", "RH"]
+    "release": ["stable"],
+    "buildType": ["RH"]
 ])
 
 jobsConfiguration.add([
@@ -41,8 +41,8 @@ jobsConfiguration.add([
     "vpc": ["vpc-scale-tokyo"],
     "buildVersion": ["10.0"],
     "rhelVersion": ["rhel-10", "rhel-9"],
-    "release": ["stable", "nightly"],
-    "buildType": ["IBM", "RH"]
+    "release": ["stable"],
+    "buildType": ["RH"]
 ])
 
 folder("scalability") {
@@ -79,7 +79,7 @@ for (jobConfig in jobsConfiguration) {
                 choiceParam("LOG_LEVEL", jobConfig.logLevel , "Ceph CI log level")
                 choiceParam("BUILD_VERSION", jobConfig.buildVersion, "Ceph Version")
                 choiceParam("RHEL_VERSION", jobConfig.rhelVersion, "RHEL OS Version")
-                choiceParam("BUILD_TYPE", jobConfig.buildType , "RH or IBM build")
+                choiceParam("BUILD_TYPE", jobConfig.buildType , "RH build")
                 choiceParam("RELEASE", jobConfig.release, "Release type")
                 stringParam("REPO", "", "Repository for RPM builds")
                 stringParam("HOTFIX_REPO", "", "Hotfix repo")
