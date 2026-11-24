@@ -1,8 +1,9 @@
-# Scale focus group for Umbrella 10.0. vpc-scale-tokyo.
-# scale: scalability/scale-umbrella-agent-ci (151 hosts)
-# agent: scalability/scale-umbrella-agent-50-ci (~50 hosts)
+# Scalability focus group for Umbrella 10.0. vpc-scale-tokyo.
+# Pipeline: jobs/pipelines/scalability_ci/Jenkinsfile
+# agent: scalability/scale-umbrella-agent-ci (151 hosts)
+# agent_50: scalability/scale-umbrella-agent-50-ci (~50 hosts)
 # Separate keys so the two clusters are not created in one run.
-scale:
+agent:
   metadata:
     cloud:
       - ibmc
@@ -16,7 +17,7 @@ scale:
         - rhel-9
         - rhel-10
 
-agent:
+agent_50:
   metadata:
     cloud:
       - ibmc

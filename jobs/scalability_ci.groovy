@@ -1,5 +1,5 @@
-// Scale focus group. Suites come from metadata/<release>/scalability.yaml
-// (job key "scale"), not from DMFG regression.
+// Scalability focus group. Suites come from metadata/<release>/scalability.yaml.
+// Agent suites use the agent / agent_50 keys. CephFS/NFS uses cephfs_nfs.
 
 def jobsConfiguration = []
 
@@ -7,7 +7,7 @@ jobsConfiguration.add([
     "name": "scalability/scale-umbrella-agent-ci",
     "displayName": "Scale - Umbrella - Cephadm Agent Regression",
     "prefix": "scale-agent",
-    "metadataJob": "scale",
+    "metadataJob": "agent",
     "fg": ["scalability"],
     "logLevel": ["ERROR", "INFO", "DEBUG"],
     "vpc": ["vpc-scale-tokyo"],
@@ -21,7 +21,7 @@ jobsConfiguration.add([
     "name": "scalability/scale-tentacle-nfs-mds-ci",
     "displayName": "Scale - Tentacle - CephFS NFS MDS 10 Node",
     "prefix": "scale-nfs-mds",
-    "metadataJob": "scale",
+    "metadataJob": "cephfs_nfs",
     "fg": ["scalability"],
     "logLevel": ["ERROR", "INFO", "DEBUG"],
     "vpc": ["vpc-scale-tokyo"],
@@ -35,7 +35,7 @@ jobsConfiguration.add([
     "name": "scalability/scale-umbrella-agent-50-ci",
     "displayName": "Scale - Umbrella - Cephadm Agent Regression 50 Hosts",
     "prefix": "scale-agent-50",
-    "metadataJob": "agent",
+    "metadataJob": "agent_50",
     "fg": ["scalability"],
     "logLevel": ["ERROR", "INFO", "DEBUG"],
     "vpc": ["vpc-scale-tokyo"],
@@ -47,7 +47,7 @@ jobsConfiguration.add([
 
 folder("scalability") {
     displayName("Scalability")
-    description("Scale focus group. Metadata: metadata/<release>/scalability.yaml")
+    description("Agent and CephFS/NFS scale jobs. Metadata: metadata/<release>/scalability.yaml")
 }
 
 for (jobConfig in jobsConfiguration) {
@@ -65,7 +65,7 @@ for (jobConfig in jobsConfiguration) {
                         branch("*/main")
                     }
                 }
-                scriptPath("jobs/pipelines/agent_scale_ci/Jenkinsfile")
+                scriptPath("jobs/pipelines/scalability_ci/Jenkinsfile")
                 lightweight(false)
             }
 

@@ -1,7 +1,8 @@
-# Scale focus group for Tentacle.
-# Job: scalability/scale-tentacle-nfs-mds-ci (vpc-scale-tokyo).
-# Suite and conf: https://github.com/red-hat-storage/cephci/pull/6398
-scale:
+# Scalability focus group for Tentacle. vpc-scale-tokyo.
+# Pipeline: jobs/pipelines/scalability_ci/Jenkinsfile
+# CephFS/NFS spec deploy from https://github.com/red-hat-storage/cephci/pull/6398
+# Job: scalability/scale-tentacle-nfs-mds-ci
+cephfs_nfs:
   metadata:
     cloud:
       - ibmc
