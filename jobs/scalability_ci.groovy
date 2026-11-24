@@ -3,67 +3,45 @@
 
 def jobsConfiguration = []
 
-jobsConfiguration.add([
-    "name": "scalability/scale-umbrella-agent-ci",
-    "displayName": "Scale - Umbrella - Cephadm Agent Regression",
-    "prefix": "scale-umb-agent",
-    "metadataJob": "cephadm_agent",
-    "fg": ["scalability"],
-    "logLevel": ["ERROR", "INFO", "DEBUG"],
-    "vpc": ["vpc-scale-tokyo"],
-    "buildVersion": ["10.0"],
-    "rhelVersion": ["rhel-10", "rhel-9"],
-    "release": ["stable"],
-    "buildType": ["IBM"]
-])
-
-jobsConfiguration.add([
-    "name": "scalability/scale-umbrella-nfs-mds-ci",
-    "displayName": "Scale - Umbrella - CephFS NFS MDS 10 Node",
-    "prefix": "scale-umb-nfs",
-    "metadataJob": "cephfs_nfs",
-    "fg": ["scalability"],
-    "logLevel": ["ERROR", "INFO", "DEBUG"],
-    "vpc": ["vpc-scale-tokyo"],
-    "buildVersion": ["10.0"],
-    "rhelVersion": ["rhel-10", "rhel-9"],
-    "release": ["stable"],
-    "buildType": ["IBM"]
-])
-
-jobsConfiguration.add([
-    "name": "scalability/scale-tentacle-agent-ci",
-    "displayName": "Scale - Tentacle - Cephadm Agent Regression",
-    "prefix": "scale-ten-agent",
-    "metadataJob": "cephadm_agent",
-    "fg": ["scalability"],
-    "logLevel": ["ERROR", "INFO", "DEBUG"],
-    "vpc": ["vpc-scale-tokyo"],
-    "buildVersion": ["9.2", "9.1", "9.0"],
-    "rhelVersion": ["rhel-10", "rhel-9"],
-    "release": ["stable"],
-    "buildType": ["IBM"]
-])
-
-jobsConfiguration.add([
-    "name": "scalability/scale-tentacle-nfs-mds-ci",
-    "displayName": "Scale - Tentacle - CephFS NFS MDS 10 Node",
-    "prefix": "scale-ten-nfs",
-    "metadataJob": "cephfs_nfs",
-    "fg": ["scalability"],
-    "logLevel": ["ERROR", "INFO", "DEBUG"],
-    "vpc": ["vpc-scale-tokyo"],
-    "buildVersion": ["9.2", "9.1", "9.0"],
-    "rhelVersion": ["rhel-10", "rhel-9"],
-    "release": ["stable"],
-    "buildType": ["IBM"]
-])
-
-// Same names as metadata/<release>/scalability.yaml. First entry is the job default.
-def scaleSuites = [
-    "cephfs_nfs": "Test Scale CephFS NFS MDS 10 Node Spec Deploy",
-    "cephadm_agent": "Test Scale Tier-3 Cephadm Agent Scale Regression 151 Hosts"
+def releases = [
+    [name: "umbrella", label: "Umbrella", shortName: "umb", versions: ["10.0"]],
+    [name: "tentacle", label: "Tentacle", shortName: "ten", versions: ["9.2", "9.1", "9.0"]]
 ]
+def suites = [
+    [
+        slug: "agent",
+        shortName: "agent",
+        label: "Cephadm Agent Regression",
+        metadataJob: "cephadm_agent",
+        suiteName: "Test Scale Tier-3 Cephadm Agent Scale Regression 151 Hosts"
+    ],
+    [
+        slug: "nfs-mds",
+        shortName: "nfs",
+        label: "CephFS NFS MDS 10 Node",
+        metadataJob: "cephfs_nfs",
+        suiteName: "Test Scale CephFS NFS MDS 10 Node Spec Deploy"
+    ]
+]
+
+releases.each { rel ->
+    suites.each { suite ->
+        jobsConfiguration.add([
+            name: "scalability/scale-${rel.name}-${suite.slug}-ci",
+            displayName: "Scale - ${rel.label} - ${suite.label}",
+            prefix: "scale-${rel.shortName}-${suite.shortName}",
+            metadataJob: suite.metadataJob,
+            suiteName: suite.suiteName,
+            fg: ["scalability"],
+            logLevel: ["ERROR", "INFO", "DEBUG"],
+            vpc: ["vpc-scale-tokyo"],
+            buildVersion: rel.versions,
+            rhelVersion: ["rhel-10", "rhel-9"],
+            release: ["stable"],
+            buildType: ["IBM"]
+        ])
+    }
+}
 
 folder("scalability") {
     displayName("Scalability")
@@ -94,7 +72,7 @@ for (jobConfig in jobsConfiguration) {
                 stringParam("PREFIX", jobConfig.prefix, "Prefix for instance name")
                 choiceParam(
                     "SUITE",
-                    [scaleSuites[jobConfig.metadataJob]],
+                    [jobConfig.suiteName],
                     "Suite from metadata/<release>/scalability.yaml for this job."
                 )
                 choiceParam("FG", jobConfig.fg, "Ceph Component")
