@@ -1,0 +1,16 @@
+# Scale focus group for Umbrella 10.0.
+# Job: scalability/scale-umbrella-agent-ci (vpc-scale-tokyo).
+# The ~50-host agent suite stays on metadata/umbrella/dmfg.yaml regression.
+scale:
+  metadata:
+    cloud:
+      - ibmc
+  suites:
+    - name: "Test Scale Tier-3 Cephadm Agent Scale Regression 151 Hosts"
+      suite: suites/umbrella/cephadm/tier3-cephadm-agent-scale-regression-151.yaml
+      global-conf: conf/umbrella/cephadm/1admin-151node-1client-agent-scale-ibmc.yaml
+      cloud:
+        - ibmc
+      platform:
+        - rhel-9
+        - rhel-10

@@ -1,0 +1,16 @@
+# Scale focus group for Tentacle.
+# Job: scalability/scale-tentacle-nfs-mds-ci (vpc-scale-tokyo).
+# Suite and conf: https://github.com/red-hat-storage/cephci/pull/6398
+scale:
+  metadata:
+    cloud:
+      - ibmc
+  suites:
+    - name: "Test Scale CephFS NFS MDS 10 Node Spec Deploy"
+      suite: suites/tentacle/scale/scale-nfs-mds-spec-deploy.yaml
+      global-conf: conf/tentacle/scale/10-node-scale-nfs-mds.yaml
+      cloud:
+        - ibmc
+      platform:
+        - rhel-9
+        - rhel-10

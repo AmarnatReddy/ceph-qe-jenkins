@@ -6,6 +6,7 @@ def view_list = [
   ["name": "Squid", "description": "Ceph Squid Jobs", "job_regex": ".*squid.*"],
   ["name": "Tentacle", "description": "Ceph Tentacle Jobs", "job_regex": ".*tentacle.*"],
   ["name": "Umbrella", "description": "Ceph Umbrella Jobs", "job_regex": ".*umbrella.*"],
+  ["name": "Scale", "description": "Scale focus group jobs", "job_regex": "scalability/.*"],
   ["name": "Executor", "description": "Test executor jobs", "job_regex": ".*executor.*"],
   ["name": "Infrastructure", "description": "Infrastructure and Maintenance Jobs", "job_regex": ".*(sync|dns-cleanup|cleanup_vms).*"],
   ["name": "Reports", "description": "Reporter Jobs", "job_regex": "jira-reporter-.*"]
@@ -36,6 +37,7 @@ for (view_config in view_list){
             // Adds a column showing a button or an icon for disabling/enabling a project.
             disableProject(icon = true)
         }
+        recurse(true)
         jobs {
             // If configured, the regular expression will be applied to all job names.
             regex (view_config["job_regex"])

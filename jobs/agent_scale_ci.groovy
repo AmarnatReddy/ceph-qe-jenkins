@@ -1,13 +1,13 @@
-// Standalone pipeline for the cephadm agent scale suite.
-// It is not part of DMFG regression or extended regression, which run their
-// suites in parallel and would provision this cluster at the same time.
+// Scale focus group. Suites come from metadata/<release>/scalability.yaml
+// (job key "scale"), not from DMFG regression.
 
 def jobsConfiguration = []
 
 jobsConfiguration.add([
-    "name": "scale-umbrella-dmfg-agent-ci",
-    "displayName": "Scale - Umbrella - DMFG - Cephadm Agent Regression",
-    "fg": ["dmfg"],
+    "name": "scalability/scale-umbrella-agent-ci",
+    "displayName": "Scale - Umbrella - Cephadm Agent Regression",
+    "prefix": "scale-agent",
+    "fg": ["scalability"],
     "logLevel": ["ERROR", "INFO", "DEBUG"],
     "vpc": ["vpc-scale-tokyo"],
     "buildVersion": ["10.0"],
@@ -15,6 +15,24 @@ jobsConfiguration.add([
     "release": ["stable", "nightly"],
     "buildType": ["IBM", "RH"]
 ])
+
+jobsConfiguration.add([
+    "name": "scalability/scale-tentacle-nfs-mds-ci",
+    "displayName": "Scale - Tentacle - CephFS NFS MDS 10 Node",
+    "prefix": "scale-nfs-mds",
+    "fg": ["scalability"],
+    "logLevel": ["ERROR", "INFO", "DEBUG"],
+    "vpc": ["vpc-scale-tokyo"],
+    "buildVersion": ["9.2", "9.1", "9.0"],
+    "rhelVersion": ["rhel-10", "rhel-9"],
+    "release": ["stable", "nightly"],
+    "buildType": ["IBM", "RH"]
+])
+
+folder("scalability") {
+    displayName("Scalability")
+    description("Scale focus group. Metadata: metadata/<release>/scalability.yaml")
+}
 
 for (jobConfig in jobsConfiguration) {
     def job = pipelineJob(jobConfig.name) {
@@ -37,7 +55,7 @@ for (jobConfig in jobsConfiguration) {
 
             parameters {
                 choiceParam("CLOUD_TYPE", ["ibmc"], "IBM Cloud only. The suite conf is an IBM VPC cluster.")
-                stringParam("PREFIX", "dmfg-agent-scale", "Prefix for instance name")
+                stringParam("PREFIX", jobConfig.prefix, "Prefix for instance name")
                 choiceParam("FG", jobConfig.fg, "Ceph Component")
                 stringParam("CEPHCI_REPO", "https://github.com/red-hat-storage/cephci.git", "Ceph CI git repo")
                 stringParam("BRANCH", "main", "Ceph CI git branch")

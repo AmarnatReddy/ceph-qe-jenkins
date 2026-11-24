@@ -1,9 +1,9 @@
 // Import shared library
 @Library("ceph-qe-libs@main") _
 
-// Set job parameters. This job reads only the agent_scale metadata key so
-// the large cephadm agent cluster is not created beside other DMFG suites.
-def job = "agent_scale"
+// Set job parameters. This job reads the scale key from the scalability
+// focus group (metadata/<release>/scalability.yaml).
+def job = "scale"
 def jobConfigs = [:]
 
 // Set suite parameters
@@ -78,14 +78,14 @@ pipeline {
             steps {
                 script {
                     // Iterate over suite list
-                    suites.agent_scale.suites.each { suite ->
+                    suites.scale.suites.each { suite ->
                         def suiteName = suite.name
                         def suitePath = suite.suite
                         def suiteVmSize = suite.vm_size
                         def suiteCustomConfig = suite.custom_config
-                        def effectiveGlobalConf = suite.global_conf ?: suites.agent_scale.metadata?.globalConf
+                        def effectiveGlobalConf = suite.global_conf ?: suites.scale.metadata?.globalConf
                         def effectiveInventory = suite.inventory ?: jobConfigs.inventory
-                        def stageCustomConfig = suites.agent_scale.metadata?.custom_config
+                        def stageCustomConfig = suites.scale.metadata?.custom_config
 
                         echo "Executing suite: ${suitePath} with config: ${effectiveGlobalConf}, inventory: ${effectiveInventory}"
 
