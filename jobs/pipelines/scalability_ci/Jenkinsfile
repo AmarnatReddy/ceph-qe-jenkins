@@ -1,10 +1,13 @@
 // Import shared library
 @Library("ceph-qe-libs@main") _
 
-// Scalability pipeline. METADATA_JOB selects cephadm_agent or cephfs_nfs
-// in metadata/<release>/scalability.yaml. Each key is its own job so the
-// clusters are not provisioned together.
-def job = params.METADATA_JOB ?: "cephadm_agent"
+// Scalability pipeline. SUITE is one entry from metadata/<release>/scalability.yaml.
+// Only that suite is deployed.
+def suiteKeys = [
+    "Test Scale CephFS NFS MDS 10 Node Spec Deploy": "cephfs_nfs",
+    "Test Scale Tier-3 Cephadm Agent Scale Regression 151 Hosts": "cephadm_agent"
+]
+def job = suiteKeys[params.SUITE] ?: "cephfs_nfs"
 def jobConfigs = [:]
 
 // Set suite parameters
@@ -78,9 +81,18 @@ pipeline {
         stage("Get Stages") {
             steps {
                 script {
-                    // Iterate over suite list
+                    // Deploy only the suite selected in SUITE.
                     def stageMeta = suites[job]
-                    stageMeta.suites.each { suite ->
+                    if (!stageMeta?.suites) {
+                        error("No suites for ${params.SUITE} (${job}) in metadata for build ${jobConfigs.rhBuild}")
+                    }
+                    def selectedName = params.SUITE.replace(" ", "_").replace(".", "_").replace("-", "_")
+                    def selected = stageMeta.suites.findAll { it.name == selectedName }
+                    if (!selected) {
+                        error("Suite ${params.SUITE} was not returned for ${job}")
+                    }
+                    echo "Deploying only ${params.SUITE}. Other scalability suites are skipped."
+                    selected.each { suite ->
                         def suiteName = suite.name
                         def suitePath = suite.suite
                         def suiteVmSize = suite.vm_size

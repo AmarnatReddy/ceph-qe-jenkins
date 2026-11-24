@@ -1,5 +1,5 @@
 // Scalability focus group. Suites come from metadata/<release>/scalability.yaml.
-// Keys are cephadm_agent and cephfs_nfs.
+// SUITE picks one entry. A run does not deploy the other suite.
 
 def jobsConfiguration = []
 
@@ -31,6 +31,12 @@ jobsConfiguration.add([
     "buildType": ["RH"]
 ])
 
+// Same names as metadata/<release>/scalability.yaml. First entry is the job default.
+def scaleSuites = [
+    "cephfs_nfs": "Test Scale CephFS NFS MDS 10 Node Spec Deploy",
+    "cephadm_agent": "Test Scale Tier-3 Cephadm Agent Scale Regression 151 Hosts"
+]
+
 folder("scalability") {
     displayName("Scalability")
     description("Agent and CephFS/NFS scale jobs. Metadata: metadata/<release>/scalability.yaml")
@@ -58,7 +64,11 @@ for (jobConfig in jobsConfiguration) {
             parameters {
                 choiceParam("CLOUD_TYPE", ["ibmc"], "IBM Cloud only. The suite conf is an IBM VPC cluster.")
                 stringParam("PREFIX", jobConfig.prefix, "Prefix for instance name")
-                choiceParam("METADATA_JOB", [jobConfig.metadataJob], "Job key in metadata/<release>/scalability.yaml")
+                choiceParam(
+                    "SUITE",
+                    [scaleSuites[jobConfig.metadataJob]] + scaleSuites.values().findAll { it != scaleSuites[jobConfig.metadataJob] },
+                    "One suite from metadata/<release>/scalability.yaml. Other suites are not deployed."
+                )
                 choiceParam("FG", jobConfig.fg, "Ceph Component")
                 stringParam("CEPHCI_REPO", "https://github.com/red-hat-storage/cephci.git", "Ceph CI git repo")
                 stringParam("BRANCH", "main", "Ceph CI git branch")
