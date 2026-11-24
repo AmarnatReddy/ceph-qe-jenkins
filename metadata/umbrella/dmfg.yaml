@@ -93,7 +93,7 @@ regression:
         - rhel-9
         - rhel-10
 
-# Own pipeline (umbrella-dmfg-agent-scale-ci). 151 cluster hosts + 1 client.
+# Own pipeline (scale-umbrella-dmfg-agent-ci). 151 cluster hosts + 1 client.
 # Kept off regression and extended_regression, which start every suite in parallel.
 agent_scale:
   metadata:

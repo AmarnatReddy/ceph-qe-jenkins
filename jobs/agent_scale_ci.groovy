@@ -5,8 +5,8 @@
 def jobsConfiguration = []
 
 jobsConfiguration.add([
-    "name": "umbrella-dmfg-agent-scale-ci",
-    "displayName": "Umbrella - DMFG - Cephadm Agent Scale Regression",
+    "name": "scale-umbrella-dmfg-agent-ci",
+    "displayName": "Scale - Umbrella - DMFG - Cephadm Agent Regression",
     "fg": ["dmfg"],
     "logLevel": ["ERROR", "INFO", "DEBUG"],
     "vpc": ["vpc-vivek-dallas"],
