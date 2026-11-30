@@ -18,7 +18,7 @@ def generate_jobs(data) {
         } else if (data.cephVersion.toLowerCase() == "squid") {
             release += ["rc", "released", "respin", "z0", "z1", "z2", "z3", "z4", "z5"]
         } else if (data.cephVersion.toLowerCase() == "tentacle") {
-            release += ["rc", "released", "respin", "z0", "z1", "z2", "z3"]
+            release += ["rc", "released", "respin", "z0", "z1", "z2", "z3", "UBI-9"]
         }
     }
 
@@ -87,7 +87,7 @@ generate_jobs(
     buildVersion: ["9.2", "9.1", "9.0"],
     rhelVersion: ["rhel-10", "rhel-9"],
     buildType: ["IBM", "RH"],
-    release: ["stable", "nightly", "rc", "released", "respin", "z0", "z1", "z2", "z3"],
+    release: ["stable", "nightly", "rc", "released", "respin", "z0", "z1", "z2", "z3", "UBI-9"],
     skipBuildCheck: true,
     enablePromotion: false,
     cronExpr: "30 0 * * 6"

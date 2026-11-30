@@ -36,7 +36,7 @@ def CEPH_RELEASE_CONFIG = [
     "Tentacle": [
         buildVersion : ["9.2", "9.1", "9.0"],
         rhelVersion  : ["rhel-10", "rhel-9"],
-        releaseExtra : ["rc", "released", "z0", "z1", "z2", "z3"]
+        releaseExtra : ["rc", "released", "z0", "z1", "z2", "z3", "UBI-9"]
     ],
     "Umbrella": [
         buildVersion : ["10.0"],

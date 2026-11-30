@@ -11,7 +11,7 @@ def generate_jobs(data) {
     def release = ["nightly", "stable"]
 
     if (data.cephVersion.toLowerCase() == "tentacle") {
-        release += ["rc", "released", "z0", "z1", "z2"]
+        release += ["rc", "released", "z0", "z1", "z2", "UBI-9"]
     } else if (data.cephVersion.toLowerCase() == "umbrella") {
         release += [] //Add rc, released, z-streams as it becomes ready for umbrella
     }

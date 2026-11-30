@@ -15,7 +15,7 @@ def generate_jobs(data) {
         rhelVersion = ["rhel-9"]
         buildVersion = ["8.1", "8.0"]
     } else if (data.cephVersion.toLowerCase() == "tentacle") {
-        release += ["rc", "released", "z0", "z1", "z2"]
+        release += ["rc", "released", "z0", "z1", "z2", "UBI-9"]
         rhelVersion = ["rhel-10", "rhel-9"]
         buildVersion = ["9.2", "9.1", "9.0"]
     } else if (data.cephVersion.toLowerCase() == "umbrella") {
