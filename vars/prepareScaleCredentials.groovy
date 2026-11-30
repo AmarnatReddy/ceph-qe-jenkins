@@ -5,13 +5,20 @@
  *
  * Uses:
  *   - env.IBM_CLOUD_API_KEY (+ optional COS HMAC env vars)
- *   - SSH private key: prefer agent ~/.ssh/id_ed25519 (IBM Cloud ceph-qe-sa),
- *     else ~/.ssh/id_rsa, else Jenkins vmLoginAccessKey
+ *   - SSH private key (IBM Cloud ci-user-rsa-fips), in order:
+ *       1) agent /data/jenkins/configs/ceph-qe-sa-svc-fips
+ *       2) Jenkins file credential ceph-qe-sa-svc-fips (Casc readFileBase64)
  *   - RHSM: Jenkins usernamePassword credential rh-cdn-access (Red Hat CDN)
  *   - optional params.SSH_PUBLIC_KEY / env for ssh_authorized_keys
+ *
+ * Do not use vmLoginAccessKey / sshUserPrivateKey for this OpenSSH key
+ * (Casc text privateKey often binds as 0 bytes).
  */
 def call(Map parameters = [:]) {
     def checkoutDir = (parameters.checkoutDir ?: 'ceph-qe-zypper').toString()
+    def agentFipsCandidates = [
+        '/data/jenkins/configs/ceph-qe-sa-svc-fips',
+    ]
 
     withCredentials([
         usernamePassword(
@@ -23,40 +30,45 @@ def call(Map parameters = [:]) {
         dir(checkoutDir) {
             sh 'mkdir -p configs .ci-ssh'
 
-            // Lab IBM Cloud key is ed25519 on agents; do not prefer id_rsa over it.
-            def agentEd25519 = '/home/jenkins/.ssh/id_ed25519'
-            def agentRsa = '/home/jenkins/.ssh/id_rsa'
-            def sshKeyRel
             def sshKeyAbs
-            if (fileExists(agentEd25519)) {
-                sshKeyRel = '.ci-ssh/id_ed25519'
-                sshKeyAbs = "${env.WORKSPACE}/${checkoutDir}/${sshKeyRel}"
+            def sshPubAbs = ''
+            def sshSource
+            def agentFipsKey = agentFipsCandidates.find { fileExists(it) }
+
+            if (agentFipsKey) {
+                def agentFipsPub = "${agentFipsKey}.pub"
+                sshKeyAbs = agentFipsKey
+                sshPubAbs = fileExists(agentFipsPub) ? agentFipsPub : ''
+                sshSource = agentFipsKey
+                // Private key must be mode 600 or ssh-keygen / Paramiko reject it.
                 sh """
-                    cp '${agentEd25519}' '${sshKeyRel}' && chmod 600 '${sshKeyRel}'
-                    if [ -f '${agentEd25519}.pub' ]; then
-                      cp '${agentEd25519}.pub' '${sshKeyRel}.pub' && chmod 644 '${sshKeyRel}.pub'
-                    fi
+                    chmod 600 '${agentFipsKey}'
+                    ssh-keygen -y -f '${agentFipsKey}' >/dev/null
                 """
-                echo "SSH private key: copied agent ${agentEd25519} → ${sshKeyAbs}"
-            } else if (fileExists(agentRsa)) {
-                sshKeyRel = '.ci-ssh/id_rsa'
-                sshKeyAbs = "${env.WORKSPACE}/${checkoutDir}/${sshKeyRel}"
-                sh """
-                    cp '${agentRsa}' '${sshKeyRel}' && chmod 600 '${sshKeyRel}'
-                    if [ -f '${agentRsa}.pub' ]; then
-                      cp '${agentRsa}.pub' '${sshKeyRel}.pub' && chmod 644 '${sshKeyRel}.pub'
-                    fi
-                """
-                echo "SSH private key: copied agent ${agentRsa} → ${sshKeyAbs}"
+                echo "SSH private key: agent ${agentFipsKey}"
             } else {
-                sshKeyRel = '.ci-ssh/id_rsa'
-                sshKeyAbs = "${env.WORKSPACE}/${checkoutDir}/${sshKeyRel}"
                 withCredentials([
-                    sshUserPrivateKey(credentialsId: 'vmLoginAccessKey', keyFileVariable: 'SCALE_SSH_KEY')
+                    file(
+                        credentialsId: 'ceph-qe-sa-svc-fips',
+                        variable: 'SCALE_SSH_KEY',
+                    )
                 ]) {
-                    sh "cp \"\${SCALE_SSH_KEY}\" '${sshKeyRel}' && chmod 600 '${sshKeyRel}'"
+                    def sshKeyRel = '.ci-ssh/ceph_qe_sa_svc_fips'
+                    sshKeyAbs = "${env.WORKSPACE}/${checkoutDir}/${sshKeyRel}"
+                    sshPubAbs = "${sshKeyAbs}.pub"
+                    sh """
+                        cp "\${SCALE_SSH_KEY}" '${sshKeyRel}'
+                        chmod 600 '${sshKeyRel}'
+                        if [ ! -s '${sshKeyRel}' ]; then
+                          echo "ERROR: file credential ceph-qe-sa-svc-fips staged empty (0 bytes)."
+                          exit 2
+                        fi
+                        ssh-keygen -y -f '${sshKeyRel}' > '${sshKeyRel}.pub'
+                        chmod 644 '${sshKeyRel}.pub'
+                    """
+                    sshSource = 'ceph-qe-sa-svc-fips (file credential)'
+                    echo "SSH private key: Jenkins file credential ceph-qe-sa-svc-fips → ${sshKeyAbs}"
                 }
-                echo "SSH private key: copied Jenkins credential vmLoginAccessKey → ${sshKeyAbs}"
             }
 
             def ibmCloud = [api_key: env.IBM_CLOUD_API_KEY]
@@ -76,15 +88,13 @@ def call(Map parameters = [:]) {
                 ],
             ]
 
-            // Optional operator .pub paths (param and/or the key we just staged)
             def authorized = []
             def pubKey = (parameters.sshPublicKey ?: params.SSH_PUBLIC_KEY ?: '').toString().trim()
             if (pubKey) {
                 authorized << pubKey
             }
-            def stagedPubWs = "${checkoutDir}/${sshKeyRel}.pub"
-            if (fileExists(stagedPubWs)) {
-                authorized << "${env.WORKSPACE}/${stagedPubWs}"
+            if (sshPubAbs) {
+                authorized << sshPubAbs
             }
             if (authorized) {
                 data.ssh_authorized_keys = authorized.unique()
@@ -92,7 +102,7 @@ def call(Map parameters = [:]) {
 
             writeYaml(file: 'configs/credentials.yaml', data: data, overwrite: true)
             sh 'chmod 600 configs/credentials.yaml'
-            echo 'Wrote configs/credentials.yaml (IBM + SSH + rhel_subscription from rh-cdn-access)'
+            echo "Wrote configs/credentials.yaml (IBM + SSH from ${sshSource} + rhel_subscription from rh-cdn-access)"
         }
     }
 }

@@ -43,7 +43,7 @@ Sibling job for CES S3: [`scale-ces-s3`](scale_ces_s3.md) (same Jenkinsfile; `sc
 3. **Clone ceph-qe-zypper**  
 4. **Validate Context** — context YAML exists in checkout  
 5. **Setup** — zypper operator path: `python3.12 -m venv .venv` + `make install`, then `pytest-html`  
-6. **Prepare Credentials** — `prepareScaleCredentials` (IBM + ed25519 SSH + `rh-cdn-access` RHSM)  
+6. **Prepare Credentials** — `prepareScaleCredentials` (IBM + agent FIPS key or file cred `ceph-qe-sa-svc-fips` + `rh-cdn-access` RHSM)
 7. **Deploy** — `ceph-zypper deploy` (installer CLI flags; `--installer-filename` only if export is a folder; `--ssh-log $SSH_LOG`; `--log-file …/logs/deploy.log`)
 8. **Run Tests** — `ceph-zypper run-tests --suite $PYTEST_SUITE -m $PYTEST_MARKER --ssh-log $SSH_LOG` (+ `-s` when `SSH_LOG=full`) + junit/html + `--log-file`
 9. **post always** — `ceph-zypper teardown --level all --ssh-log $SSH_LOG` + archive + COS + `sendScaleEmail` + scrub credentials
@@ -53,12 +53,12 @@ Sibling job for CES S3: [`scale-ces-s3`](scale_ces_s3.md) (same Jenkinsfile; `sc
 | Jenkins / agent | Use |
 |-----------------|-----|
 | `ibmc-api-key` (+ account / COS HMAC) | `credentials.yaml` → `accounts.ibm_qe.ibmcloud` |
-| Agent `~/.ssh/id_ed25519` (prefer), else `id_rsa`, else `vmLoginAccessKey` | `ssh_private_key` → `.ci-ssh/id_ed25519` (IBM Cloud `ceph-qe-sa`) |
+| Agent `/data/jenkins/configs/ceph-qe-sa-svc-fips` (prefer), else file cred `ceph-qe-sa-svc-fips` | `ssh_private_key` → agent path or `.ci-ssh/ceph_qe_sa_svc_fips` (IBM Cloud `ci-user-rsa-fips`) |
 | `rh-cdn-access` (usernamePassword) | `rhel_subscription` username/password for BYOL RHSM |
 | `ceph-qe-sa-pat` | Job DSL / shared-lib SCM for `ceph-qe-jenkins` only |
 | Agent `~/.ssh/id_ed25519` | `ceph-qe-zypper` clone via `git@github.com:…` (no Jenkins git credential) |
 
-Private keys and `credentials.yaml` are **not** archived; scrubbed in post.
+`credentials.yaml` and workspace `.ci-ssh/*` are scrubbed in post. Agent `/data/jenkins/configs/ceph-qe-sa-svc-fips` is left in place.
 
 ## Artifacts
 
