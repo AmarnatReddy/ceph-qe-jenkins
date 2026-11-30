@@ -9,6 +9,9 @@ def generate_jobs(data) {
 
     // Set releases for Ceph versions
     def release = ["nightly", "stable", "rc", "released", "respin"]
+    if (data.cephVersion.toLowerCase() == "tentacle") {
+        release += ["ubi9"]
+    }
 
     // Add the job configurations
     data.jobsConfiguration.add([

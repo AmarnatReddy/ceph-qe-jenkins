@@ -17,7 +17,7 @@ def generate_jobs(data) {
     } else if (data.cephVersion.toLowerCase() == "squid") {
         release += ["rc", "released", "respin", "z0", "z1", "z2", "z3", "z4", "z5", "z6"]
     } else if (data.cephVersion.toLowerCase() == "tentacle") {
-        release += ["rc", "released", "respin", "z0", "z1", "z2", "z3"]
+        release += ["rc", "released", "respin", "z0", "z1", "z2", "z3", "ubi9"]
     } else if (data.cephVersion.toLowerCase() == "umbrella") {
         release += [] //Add rc, released, z-streams as it becomes ready for umbrella
     }

@@ -6,7 +6,7 @@ def generate_jobs(data) {
     def vpc = ["vpc-cephci"]
     def logLevel = ["DEBUG", "INFO", "ERROR"]
     def buildType = ["IBM", "RH"]
-    def release = ["nightly", "stable", "rc", "released", "z0", "z1", "z2", "z3"]
+    def release = ["nightly", "stable", "rc", "released", "z0", "z1", "z2", "z3", "ubi9"]
 
     data.jobsConfiguration.add([
         "name": data.name,

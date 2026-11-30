@@ -45,6 +45,9 @@ def generate_jobs(data) {
     def release   = ["stable", "rc"]
 
     def cephVersion = data.cephVersion.toLowerCase()
+    if (cephVersion == "tentacle") {
+        release += ["ubi9"]
+    }
     def releaseConfig = data.cephReleaseConfig[cephVersion]
 
     def rhelVersion  = releaseConfig.rhelVersion
