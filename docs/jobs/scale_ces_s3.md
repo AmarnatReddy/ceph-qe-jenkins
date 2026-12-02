@@ -1,6 +1,6 @@
 # Scale CES S3 Pipeline (`scale-ces-s3`)
 
-Deploys IBM Storage Scale HA with **CES S3 only** (NooBaa NSFS) on IBM Cloud VPC via [ceph-qe-zypper](https://github.com/ibmstorage/ceph-qe-zypper), then runs the post-deploy **`tests/s3`** suite.
+Deploys IBM Storage Scale HA with **CES S3 only** (NooBaa NSFS) on IBM Cloud VPC via [ceph-qe-zipper](https://github.com/ibmstorage/ceph-qe-zipper), then runs the post-deploy **`tests/s3`** suite.
 
 Shares `jobs/pipelines/scale_ces/Jenkinsfile` and the same `scale*` / `prepareScale*` / `sendScale*` vars as [`scale-ces`](scale_ces.md). Job DSL defaults point at the S3 context and suite.
 
@@ -11,7 +11,7 @@ Shares `jobs/pipelines/scale_ces/Jenkinsfile` and the same `scale*` / `prepareSc
 | Job name | `scale-ces-s3` |
 | Agent label | `agents-interop` |
 | Timeout | 12 hours |
-| Framework | `ceph-qe-zypper` (`ZYPPER_REPO` / `ZYPPER_BRANCH`) |
+| Framework | `ceph-qe-zipper` (`ZYPPER_REPO` / `ZYPPER_BRANCH`) |
 | Default context | `deployments/infra/scale/scale-ibm-vpc-ces-s3.yaml` |
 | Post-deploy suite | `tests/s3` `-m s3` |
 

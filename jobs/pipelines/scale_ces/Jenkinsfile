@@ -1,4 +1,4 @@
-// Storage Scale + CES: deploy, pytest suite, teardown (ceph-qe-zypper).
+// Storage Scale + CES: deploy, pytest suite, teardown (ceph-qe-zipper).
 // Shared by scale-ces (sanity / nfs+smb) and scale-ces-s3 (tests/s3 / S3-only CES).
 
 @Library("ceph-qe-libs@main") _
@@ -102,11 +102,11 @@ pipeline {
         stage("Clone ceph-qe-zypper") {
             steps {
                 dir("ceph-qe-zypper") {
-                    // Private fork: use git@ SSH. Agent ~/.ssh/id_ed25519 already
-                    // clones this host (HTTPS anonymous fails; ceph-qe-sa-pat has no access).
+                    // Same HTTPS + PAT as Job DSL / ceph-qe-jenkins SCM.
                     git(
                         url: params.ZYPPER_REPO,
                         branch: params.ZYPPER_BRANCH.trim(),
+                        credentialsId: "ceph-qe-sa-pat",
                     )
                 }
             }

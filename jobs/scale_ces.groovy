@@ -1,5 +1,5 @@
 /*
-    Storage Scale + CES deployment and sanity pipeline (ceph-qe-zypper).
+    Storage Scale + CES deployment and sanity pipeline (ceph-qe-zipper).
 */
 def job = pipelineJob("scale-ces") {
     displayName("Scale cluster: CES Sanity [CICD]")
@@ -29,15 +29,14 @@ def job = pipelineJob("scale-ces") {
 
             stringParam(
                 "ZYPPER_REPO",
-                // Private fork: agent SSH (id_ed25519) works; HTTPS needs a PAT with access.
-                "git@github.com:sunilkumarn417/ceph-qe-zypper.git",
-                "ceph-qe-zypper repository URL (prefer git@ SSH on agents-interop)"
+                "https://github.com/ibmstorage/ceph-qe-zipper.git",
+                "ceph-qe-zipper repository URL (HTTPS)"
             )
 
             stringParam(
                 "ZYPPER_BRANCH",
                 "main",
-                "Branch of ceph-qe-zypper to checkout"
+                "Branch of ceph-qe-zipper to checkout"
             )
 
             stringParam(

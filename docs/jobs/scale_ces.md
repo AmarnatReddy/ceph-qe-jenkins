@@ -1,6 +1,6 @@
 # Scale CES Pipeline (`scale-ces`)
 
-Deploys IBM Storage Scale HA + CES on IBM Cloud VPC via [ceph-qe-zypper](https://github.com/ibmstorage/ceph-qe-zypper), runs a post-deploy pytest suite, archives logs/reports, emails results, and tears down.
+Deploys IBM Storage Scale HA + CES on IBM Cloud VPC via [ceph-qe-zipper](https://github.com/ibmstorage/ceph-qe-zipper), runs a post-deploy pytest suite, archives logs/reports, emails results, and tears down.
 
 Isolated from ODF/FDF interop: own Job DSL, shared Jenkinsfile (`jobs/pipelines/scale_ces/Jenkinsfile`), and `scale*` / `prepareScale*` / `sendScale*` shared-library vars.
 
@@ -13,7 +13,7 @@ Sibling job for CES S3: [`scale-ces-s3`](scale_ces_s3.md) (same Jenkinsfile; `sc
 | Job name | `scale-ces` |
 | Agent label | `agents-interop` |
 | Timeout | 12 hours |
-| Framework | `ceph-qe-zypper` (`ZYPPER_REPO` / `ZYPPER_BRANCH`) |
+| Framework | `ceph-qe-zipper` (`ZYPPER_REPO` / `ZYPPER_BRANCH`) |
 | Default context | `deployments/infra/scale/scale-ibm-vpc-ces.yaml` (NFS + SMB) |
 
 ## Parameters
@@ -21,7 +21,7 @@ Sibling job for CES S3: [`scale-ces-s3`](scale_ces_s3.md) (same Jenkinsfile; `sc
 | Parameter | Default | Description |
 |-----------|---------|-------------|
 | `ENV_NAME` | `{JOB_NAME}-{BUILD_NUMBER}` | `--env-name` |
-| `ZYPPER_REPO` / `ZYPPER_BRANCH` | `git@github.com:sunilkumarn417/ceph-qe-zypper.git` / `main` | Checkout via agent SSH |
+| `ZYPPER_REPO` / `ZYPPER_BRANCH` | `https://github.com/ibmstorage/ceph-qe-zipper.git` / `main` | HTTPS checkout via `ceph-qe-sa-pat` |
 | `CONTEXT` | `deployments/infra/scale/scale-ibm-vpc-ces.yaml` | Deploy/test context |
 | `INSTALLER_SOURCE` | `local` | `local` / `nfs` / `http` |
 | `INSTALLER_EXPORT` | `/data/jenkins/workspace/artifacts` | Agent path, NFS export, or URL |
@@ -40,8 +40,8 @@ Sibling job for CES S3: [`scale-ces-s3`](scale_ces_s3.md) (same Jenkinsfile; `sc
 
 1. **Initialize** — set `ENV_NAME`, suite/marker, display name  
 2. **Validate** — installer path/filename on agent  
-3. **Clone ceph-qe-zypper**  
-4. **Validate Context** — context YAML exists in checkout  
+3. **Clone ceph-qe-zipper**
+4. **Validate Context** — context YAML exists in checkout
 5. **Setup** — zypper operator path: `python3.12 -m venv .venv` + `make install`, then `pytest-html`  
 6. **Prepare Credentials** — `prepareScaleCredentials` (IBM + agent FIPS key or file cred `ceph-qe-sa-svc-fips` + `rh-cdn-access` RHSM)
 7. **Deploy** — `ceph-zypper deploy` (installer CLI flags; `--installer-filename` only if export is a folder; `--ssh-log $SSH_LOG`; `--log-file …/logs/deploy.log`)
@@ -55,8 +55,7 @@ Sibling job for CES S3: [`scale-ces-s3`](scale_ces_s3.md) (same Jenkinsfile; `sc
 | `ibmc-api-key` (+ account / COS HMAC) | `credentials.yaml` → `accounts.ibm_qe.ibmcloud` |
 | Agent `/data/jenkins/configs/ceph-qe-sa-svc-fips` (prefer), else file cred `ceph-qe-sa-svc-fips` | `ssh_private_key` → agent path or `.ci-ssh/ceph_qe_sa_svc_fips` (IBM Cloud `ci-user-rsa-fips`) |
 | `rh-cdn-access` (usernamePassword) | `rhel_subscription` username/password for BYOL RHSM |
-| `ceph-qe-sa-pat` | Job DSL / shared-lib SCM for `ceph-qe-jenkins` only |
-| Agent `~/.ssh/id_ed25519` | `ceph-qe-zypper` clone via `git@github.com:…` (no Jenkins git credential) |
+| `ceph-qe-sa-pat` | Job DSL / shared-lib SCM + `ceph-qe-zipper` HTTPS clone |
 
 `credentials.yaml` and workspace `.ci-ssh/*` are scrubbed in post. Agent `/data/jenkins/configs/ceph-qe-sa-svc-fips` is left in place.
 
@@ -90,7 +89,7 @@ Re-run **seed** whenever `jobs/scale_ces.groovy` or `jobs/scale_ces_s3.groovy` c
 ## Smoke checklist
 
 1. Push to `main` → run **seed** so `scale-ces` / `scale-ces-s3` exist and shared-lib vars load from `@main`  
-2. Confirm fork `main` has the `vpc-rgw` lab profile (merge `ssh-key` if needed)  
+2. Confirm `ibmstorage/ceph-qe-zipper` `main` has the needed Scale / CES contexts  
 3. Agent (`agents-interop`) has installer under `INSTALLER_EXPORT` / `INSTALLER_FILENAME`  
 4. Build with defaults: deploy → suite junit → teardown  
 5. Confirm archived logs + junit + email  
