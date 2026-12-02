@@ -39,6 +39,11 @@ rook_defaults:
     - name: "CephFS tests with Rook Defaults"
       suite: suites/tentacle/rook/cephfs-rook.yaml
       global-conf: conf/tentacle/rook/nfs_cephfs_7-node-rook.yaml
+    - name: "CephFS tests with Rook Defaults on EC Pool"
+      suite: suites/tentacle/rook/cephfs-rook.yaml
+      global-conf: conf/tentacle/rook/nfs_cephfs_7-node-rook.yaml
+      custom-config:
+        erasure: "true"
     - name: "RADOS tests with Rook Defaults"
       suite: suites/tentacle/rook/sanity-rados-rook.yaml
       global-conf: conf/tentacle/rados/4-node-ec-cluster-1-client.yaml
