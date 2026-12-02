@@ -1,5 +1,5 @@
 /*
-    Storage Scale + CES S3 (NooBaa NSFS) deploy and S3 pytest via ceph-qe-zypper.
+    Storage Scale + CES S3 (NooBaa NSFS) deploy and S3 pytest via ceph-qe-zipper.
     Shares jobs/pipelines/scale_ces/Jenkinsfile with scale-ces; defaults target
     deployments/infra/scale/scale-ibm-vpc-ces-s3.yaml and tests/s3.
 */
@@ -30,14 +30,14 @@ def job = pipelineJob("scale-ces-s3") {
 
             stringParam(
                 "ZYPPER_REPO",
-                "git@github.com:sunilkumarn417/ceph-qe-zypper.git",
-                "ceph-qe-zypper repository URL (prefer git@ SSH on agents-interop)"
+                "https://github.com/ibmstorage/ceph-qe-zipper.git",
+                "ceph-qe-zipper repository URL (HTTPS)"
             )
 
             stringParam(
                 "ZYPPER_BRANCH",
                 "main",
-                "Branch of ceph-qe-zypper to checkout"
+                "Branch of ceph-qe-zipper to checkout"
             )
 
             stringParam(
