@@ -1,41 +1,58 @@
-// Scalability focus group. Suites come from metadata/<release>/scalability.yaml.
-// SUITE picks one entry. A run does not deploy the other suite.
+// Scalability focus group.
+// Each suite entry in metadata/<release>/scalability.yaml becomes one job
+// when the seed job runs. Umbrella is 10.0. Tentacle is 9.x.
 
 def jobsConfiguration = []
 
-jobsConfiguration.add([
-    "name": "scalability/scale-umbrella-agent-ci",
-    "displayName": "Scale - Umbrella - Cephadm Agent Regression",
-    "prefix": "scale-agent",
-    "metadataJob": "cephadm_agent",
-    "fg": ["scalability"],
-    "logLevel": ["ERROR", "INFO", "DEBUG"],
-    "vpc": ["vpc-scale-tokyo"],
-    "buildVersion": ["10.0"],
-    "rhelVersion": ["rhel-10", "rhel-9"],
-    "release": ["stable"],
-    "buildType": ["RH"]
-])
-
-jobsConfiguration.add([
-    "name": "scalability/scale-tentacle-nfs-mds-ci",
-    "displayName": "Scale - Tentacle - CephFS NFS MDS 10 Node",
-    "prefix": "scale-nfs-mds",
-    "metadataJob": "cephfs_nfs",
-    "fg": ["scalability"],
-    "logLevel": ["ERROR", "INFO", "DEBUG"],
-    "vpc": ["vpc-scale-tokyo"],
-    "buildVersion": ["9.2", "9.1", "9.0"],
-    "rhelVersion": ["rhel-10", "rhel-9"],
-    "release": ["stable"],
-    "buildType": ["RH"]
-])
-
-// Same names as metadata/<release>/scalability.yaml. First entry is the job default.
-def scaleSuites = [
-    "cephfs_nfs": "Test Scale CephFS NFS MDS 10 Node Spec Deploy",
-    "cephadm_agent": "Test Scale Tier-3 Cephadm Agent Scale Regression 151 Hosts"
+def releases = [
+    [name: "umbrella", label: "Umbrella", shortName: "umb", versions: ["10.0"], metadata: "metadata/umbrella/scalability.yaml"],
+    [name: "tentacle", label: "Tentacle", shortName: "ten", versions: ["9.2", "9.1", "9.0"], metadata: "metadata/tentacle/scalability.yaml"]
 ]
+
+// Top-level keys and their suite names. Ignores comments and nested metadata.
+def loadScaleSuites(String path) {
+    def currentKey = null
+    def found = []
+    readFileFromWorkspace(path).eachLine { line ->
+        def trimmed = line.trim()
+        if (!trimmed || trimmed.startsWith("#")) {
+            return
+        }
+        def keyMatch = (line =~ /^([A-Za-z0-9_]+):\s*$/)
+        if (keyMatch) {
+            currentKey = keyMatch[0][1]
+            return
+        }
+        def nameMatch = (trimmed =~ /^(?:-\s+)?name:\s*(?:"([^"]+)"|(\S+))\s*$/)
+        if (nameMatch && currentKey) {
+            found << [key: currentKey, name: nameMatch[0][1] ?: nameMatch[0][2]]
+        }
+    }
+    return found
+}
+
+releases.each { rel ->
+    def seen = [:]
+    loadScaleSuites(rel.metadata).each { suite ->
+        def base = suite.key.replace("_", "-")
+        def slug = seen[base] ? "${base}-${seen[base]}" : base
+        seen[base] = (seen[base] ?: 0) + 1
+        jobsConfiguration.add([
+            name: "scalability/scale-${rel.name}-${slug}-ci",
+            displayName: "Scale - ${rel.label} - ${suite.name}",
+            prefix: "scale-${rel.shortName}-${slug}",
+            metadataJob: suite.key,
+            suiteName: suite.name,
+            fg: ["scalability"],
+            logLevel: ["ERROR", "INFO", "DEBUG"],
+            vpc: ["vpc-scale-tokyo"],
+            buildVersion: rel.versions,
+            rhelVersion: ["rhel-10", "rhel-9"],
+            release: ["stable"],
+            buildType: ["IBM"]
+        ])
+    }
+}
 
 folder("scalability") {
     displayName("Scalability")
@@ -64,10 +81,11 @@ for (jobConfig in jobsConfiguration) {
             parameters {
                 choiceParam("CLOUD_TYPE", ["ibmc"], "IBM Cloud only. The suite conf is an IBM VPC cluster.")
                 stringParam("PREFIX", jobConfig.prefix, "Prefix for instance name")
+                choiceParam("METADATA_JOB", [jobConfig.metadataJob], "Key in metadata/<release>/scalability.yaml")
                 choiceParam(
                     "SUITE",
-                    [scaleSuites[jobConfig.metadataJob]] + scaleSuites.values().findAll { it != scaleSuites[jobConfig.metadataJob] },
-                    "One suite from metadata/<release>/scalability.yaml. Other suites are not deployed."
+                    [jobConfig.suiteName],
+                    "Suite from metadata/<release>/scalability.yaml for this job."
                 )
                 choiceParam("FG", jobConfig.fg, "Ceph Component")
                 stringParam("CEPHCI_REPO", "https://github.com/red-hat-storage/cephci.git", "Ceph CI git repo")
@@ -75,7 +93,7 @@ for (jobConfig in jobsConfiguration) {
                 choiceParam("LOG_LEVEL", jobConfig.logLevel , "Ceph CI log level")
                 choiceParam("BUILD_VERSION", jobConfig.buildVersion, "Ceph Version")
                 choiceParam("RHEL_VERSION", jobConfig.rhelVersion, "RHEL OS Version")
-                choiceParam("BUILD_TYPE", jobConfig.buildType , "RH build")
+                choiceParam("BUILD_TYPE", jobConfig.buildType , "IBM build")
                 choiceParam("RELEASE", jobConfig.release, "Release type")
                 stringParam("REPO", "", "Repository for RPM builds")
                 stringParam("HOTFIX_REPO", "", "Hotfix repo")
