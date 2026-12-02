@@ -359,7 +359,8 @@ Key credential IDs and their usage:
 | `ceph-qe-sa-pat` | Username+Password | Git clone of IBM GitHub repos (manifest, jenkins) |
 | `gh-ceph-qe-sa-pat` | String | GitHub.com PAT |
 | `icr-token` / `stg-icr-token` | String | IBM Container Registry authentication |
-| `vmLoginAccessKey` / `vmLoginAccessKey2` | SSH key | SSH login to provisioned test VMs |
+| `vmLoginAccessKey` | SSH key | Casc SSH credential (not used by Scale CES for OpenSSH FIPS key) |
+| `ceph-qe-sa-svc-fips` | File | Scale CES guest SSH (`ci-user-rsa-fips`); Casc `readFileBase64:/secrets/ceph_qe_sa_svc_fips` |
 | `jenkinsAgentSSHKey` / `awsAgentSSHKey` | SSH key | Jenkins controller → agent connection |
 | `ibmc-api-key` / `ibmc-account-id` | String | ODF Interop / Scale CES IBM Cloud operations |
 | `rh-cdn-access` | Username+Password | Scale CES RHSM (`rhel_subscription` in credentials.yaml) |

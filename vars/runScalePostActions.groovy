@@ -164,7 +164,9 @@ def call(Map parameters = [:]) {
 
     // 5) Scrub secrets
     dir(checkoutDir) {
-        sh 'rm -f configs/credentials.yaml .ci-ssh/id_rsa .ci-ssh/id_rsa.pub .ci-ssh/id_ed25519 .ci-ssh/id_ed25519.pub 2>/dev/null || true'
+        // Scrub workspace secrets. Do not remove agent
+        // /data/jenkins/configs/ceph-qe-sa-svc-fips (local durable copy).
+        sh 'rm -f configs/credentials.yaml .ci-ssh/id_rsa .ci-ssh/id_rsa.pub .ci-ssh/id_ed25519 .ci-ssh/id_ed25519.pub .ci-ssh/ceph_qe_sa_svc_fips .ci-ssh/ceph_qe_sa_svc_fips.pub 2>/dev/null || true'
     }
 }
 
