@@ -31,12 +31,13 @@ class cephciConfigs {
         "rhel-10": "conf/inventory/ibm-eu-live-rhel-10-latest.yaml"
     ]
 
-    // Dallas, London, and Madrid share one inventory per RHEL version.
-    // Unlisted VPCs (Frankfurt, Sydney ci-vpc-01, Tokyo, etc.) keep IBMC_INVENTORY (EU).
+    // Dallas, London, Madrid, and the Tokyo scale VPC share one inventory
+    // per RHEL version. Unlisted VPCs keep IBMC_INVENTORY (EU).
     static final List REGIONAL_VPCS = [
         "vpc-vivek-dallas",
         "vpc-neha-london",
         "vpc-manohar-madrid",
+        "vpc-scale-tokyo",
     ]
 
     // rhel-9 → 9.8, rhel-10 → 10.2 (same pinning as ibm-eu-rhel-*-latest)

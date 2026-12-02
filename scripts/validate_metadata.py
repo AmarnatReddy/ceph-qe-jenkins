@@ -32,6 +32,8 @@ VALID_JOB_KEYS = {
     "extended_regression",
     "extended_regression_1",
     "extended_regression_2",
+    "cephadm_agent",
+    "cephfs_nfs",
     "upgrade",
     "sanity-upgrade",
     "released",
